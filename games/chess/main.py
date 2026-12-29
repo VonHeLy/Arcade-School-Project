@@ -1,22 +1,19 @@
 import arcade
-from pyglet.graphics import Batch
+from pathlib import Path
+import json
+
+with open(Path(__file__).resolve().parent.parent.parent / "shared" / "settings.json", "r", encoding="utf-8") as file:
+    settings = json.load(file)
 
 
-class PauseView(arcade.View):
-    def __init__(self, game_view):
-        super().__init__()
-        self.game_view = game_view
-        self.batch = Batch()
-        self.pause_text = arcade.Text("Пауза", self.window.width / 2, self.window.height / 2,
-                                      arcade.color.WHITE, font_size=40, anchor_x="center", batch=self.batch)
-        self.space_text = arcade.Text("Нажми SPACE, чтобы продолжить", self.window.width / 2,
-                                      self.window.height / 2 - 50,
-                                      arcade.color.WHITE, font_size=20, anchor_x="center", batch=self.batch)
+SCREEN_WIDTH = settings["SCREEN_WIDTH"]
+SCREEN_HEIGHT = settings["SCREEN_HEIGHT"]
 
-    def on_draw(self):
-        self.clear()
-        self.batch.draw()
 
-    def on_key_press(self, key, modifiers):
-        if key == arcade.key.SPACE:
-            self.window.show_view(self.game_view)  # Возвращаемся в игру
+class GameWindow(arcade.Window):
+    def __init__(self, width, height, title):
+        super().__init__(width, height, title)
+
+
+window = GameWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Chess train")
+arcade.run()

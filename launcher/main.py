@@ -5,12 +5,12 @@ from arcade.gui import UIGridLayout, UIManager, UIFlatButton, UITextureButton, U
 from arcade.gui.widgets.layout import UIAnchorLayout, UIBoxLayout
 import json
 from pathlib import Path
+from game_manager import GameManager
 
-
-SETTINGS_PATH = "shared/settings.json"
-
-with open(SETTINGS_PATH, "r", encoding="utf-8") as file:
+with open(Path(__file__).resolve().parent.parent / "shared" / "settings.json", "r", encoding="utf-8") as file:
     settings = json.load(file)
+
+game_manager = GameManager()
 
 SCREEN_WIDTH = settings["SCREEN_WIDTH"]
 SCREEN_HEIGHT = settings["SCREEN_HEIGHT"]
@@ -55,24 +55,47 @@ class LauncherView(arcade.View):
             "shared/resources/gui/background.png"
         )
 
-        play_button_1 = UITextureButton(
+        self.play_button_1 = UITextureButton(
             texture=self.button_normal, texture_hovered=self.button_hovered, texture_pressed=self.button_pressed, scale=1.0)
-        play_button_2 = UITextureButton(
+        self.play_button_2 = UITextureButton(
             texture=self.button_normal, texture_hovered=self.button_hovered, texture_pressed=self.button_pressed, scale=1.0)
-        stat_button_1 = UITextureButton(
+        self.stat_button_1 = UITextureButton(
             texture=self.stat_button_normal, texture_hovered=self.stat_button_hovered, texture_pressed=self.stat_button_pressed, scale=1.0)
-        stat_button_2 = UITextureButton(
+        self.stat_button_2 = UITextureButton(
             texture=self.stat_button_normal, texture_hovered=self.stat_button_hovered, texture_pressed=self.stat_button_pressed, scale=1.0)
 
-        self.grid_layout.add(play_button_1, column=0, row=0)
-        self.grid_layout.add(play_button_2, column=0, row=1)
-        self.grid_layout.add(stat_button_1, column=1, row=0)
-        self.grid_layout.add(stat_button_2, column=1, row=1)
+        self.grid_layout.add(self.play_button_1, column=0, row=0)
+        self.grid_layout.add(self.play_button_2, column=0, row=1)
+        self.grid_layout.add(self.stat_button_1, column=1, row=0)
+        self.grid_layout.add(self.stat_button_2, column=1, row=1)
+
+        def on_chess_click(event):
+            try:
+                game_manager.launch_game("chess", "game")
+            except RuntimeError as e:
+                print(e)
+
+        def on_chess_stats_click(event):
+            try:
+                game_manager.launch_game("chess", "stat")
+            except RuntimeError as e:
+                print(e)
+        self.play_button_1.event("on_click")(on_chess_click)
+        self.stat_button_1.event("on_click")(on_chess_stats_click)
+
+        """def on_second_click(event):
+            game_manager.launch_game("second_game")
+
+
+        def on_second_stats_click(event):
+            print("Открываем статистику второй игры")
+
+        self.play_button_2.event("on_click")(on_second_click)
+        self.stat_button_2.event("on_click")(on_second_stats_click)"""
 
     def on_draw(self):
         self.clear()
-        self.batch.draw()
-        self.manager.draw()
+
         arcade.draw_texture_rect(
             self.background,
             arcade.LBWH(
@@ -81,6 +104,9 @@ class LauncherView(arcade.View):
                 SCREEN_HEIGHT
             )
         )
+
+        self.batch.draw()
+        self.manager.draw()
 
 
 window = arcade.Window(SCREEN_WIDTH, SCREEN_HEIGHT, "Launcher")
